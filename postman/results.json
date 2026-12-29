@@ -1,0 +1,2035 @@
+{
+  "stats": {
+    "iterations": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    },
+    "items": {
+      "total": 72,
+      "pending": 0,
+      "failed": 0
+    },
+    "scripts": {
+      "total": 133,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequests": {
+      "total": 72,
+      "pending": 0,
+      "failed": 0
+    },
+    "requests": {
+      "total": 72,
+      "pending": 0,
+      "failed": 0
+    },
+    "tests": {
+      "total": 72,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 144,
+      "pending": 0,
+      "failed": 0
+    },
+    "testScripts": {
+      "total": 72,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequestScripts": {
+      "total": 61,
+      "pending": 0,
+      "failed": 0
+    }
+  },
+  "timings": {
+    "responseAverage": 91.01388888888889,
+    "responseMin": 6,
+    "responseMax": 810,
+    "responseSd": 163.08769735734506,
+    "dnsAverage": 0,
+    "dnsMin": 0,
+    "dnsMax": 0,
+    "dnsSd": 0,
+    "firstByteAverage": 0,
+    "firstByteMin": 0,
+    "firstByteMax": 0,
+    "firstByteSd": 0,
+    "started": 1797475348937,
+    "completed": 1797475361514
+  },
+  "executions": [
+    {
+      "name": "01 Регистрация пользователя",
+      "method": "POST",
+      "url": "{{base}}/register",
+      "file": null,
+      "code": 201,
+      "status": "Created",
+      "responseTimeMs": 529,
+      "responseBytes": 122,
+      "assertions": [
+        {
+          "assertion": "HTTP 201",
+          "skipped": false
+        },
+        {
+          "assertion": "Выданы key_id и api_key",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "api_key": "[скрыто]",
+        "key_id": "[скрыто]"
+      }
+    },
+    {
+      "name": "02 Регистрация пользователя",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 25,
+      "responseBytes": 2,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Каталог пуст",
+          "skipped": false
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "03 Проверка полей регистрации",
+      "method": "POST",
+      "url": "{{base}}/register",
+      "file": null,
+      "code": 400,
+      "status": "Bad Request",
+      "responseTimeMs": 375,
+      "responseBytes": 65,
+      "assertions": [
+        {
+          "assertion": "HTTP 400",
+          "skipped": false
+        },
+        {
+          "assertion": "Пользователь уже существует",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Пользователь уже существует"
+      }
+    },
+    {
+      "name": "04 Проверка полей регистрации",
+      "method": "POST",
+      "url": "{{base}}/register",
+      "file": null,
+      "code": 422,
+      "status": "Unprocessable Content",
+      "responseTimeMs": 7,
+      "responseBytes": 80,
+      "assertions": [
+        {
+          "assertion": "HTTP 422",
+          "skipped": false
+        },
+        {
+          "assertion": "Пропущено поле password",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": [
+          {
+            "loc": [
+              "body",
+              "password"
+            ],
+            "msg": "Field required",
+            "type": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "05 Проверка полей регистрации",
+      "method": "POST",
+      "url": "{{base}}/register",
+      "file": null,
+      "code": 422,
+      "status": "Unprocessable Content",
+      "responseTimeMs": 8,
+      "responseBytes": 80,
+      "assertions": [
+        {
+          "assertion": "HTTP 422",
+          "skipped": false
+        },
+        {
+          "assertion": "Пароль не раскрыт в ошибке",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": [
+          {
+            "loc": [
+              "body",
+              "username"
+            ],
+            "msg": "Field required",
+            "type": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "06 Вход и замена ключа",
+      "method": "POST",
+      "url": "{{base}}/login",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 382,
+      "responseBytes": 122,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Выдан новый ключ",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "api_key": "[скрыто]",
+        "key_id": "[скрыто]"
+      }
+    },
+    {
+      "name": "07 Вход и замена ключа",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 6,
+      "responseBytes": 91,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Старый ключ отклонён",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Подпись запроса или сеанс недействительны"
+      }
+    },
+    {
+      "name": "08 Неверные данные для входа",
+      "method": "POST",
+      "url": "{{base}}/login",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 374,
+      "responseBytes": 60,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Неверный логин или пароль",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Неверный логин или пароль"
+      }
+    },
+    {
+      "name": "09 Неверные данные для входа",
+      "method": "POST",
+      "url": "{{base}}/login",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 13,
+      "responseBytes": 60,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Неверный логин или пароль",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Неверный логин или пароль"
+      }
+    },
+    {
+      "name": "10 Неверные данные для входа",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 18,
+      "responseBytes": 2,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Каталог доступен",
+          "skipped": false
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "11 Смена пароля",
+      "method": "PATCH",
+      "url": "{{base}}/password",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 391,
+      "responseBytes": 57,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Неверный прежний пароль",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Неверный прежний пароль"
+      }
+    },
+    {
+      "name": "12 Смена пароля",
+      "method": "PATCH",
+      "url": "{{base}}/password",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 810,
+      "responseBytes": 122,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Получена новая пара ключей",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "api_key": "[скрыто]",
+        "key_id": "[скрыто]"
+      }
+    },
+    {
+      "name": "13 Смена пароля",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 6,
+      "responseBytes": 91,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Старый ключ отклонён",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Подпись запроса или сеанс недействительны"
+      }
+    },
+    {
+      "name": "14 Смена пароля",
+      "method": "POST",
+      "url": "{{base}}/login",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 402,
+      "responseBytes": 60,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Старый пароль отклонён",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Неверный логин или пароль"
+      }
+    },
+    {
+      "name": "15 Смена пароля",
+      "method": "POST",
+      "url": "{{base}}/login",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 364,
+      "responseBytes": 122,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Вход выполнен",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "api_key": "[скрыто]",
+        "key_id": "[скрыто]"
+      }
+    },
+    {
+      "name": "16 Подпись запроса",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 6,
+      "responseBytes": 91,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Отказ в доступе",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Подпись запроса или сеанс недействительны"
+      }
+    },
+    {
+      "name": "17 Подпись запроса",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 8,
+      "responseBytes": 91,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Отказ в доступе",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Подпись запроса или сеанс недействительны"
+      }
+    },
+    {
+      "name": "18 Подпись запроса",
+      "method": "POST",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 8,
+      "responseBytes": 91,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Замена тела обнаружена",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Подпись запроса или сеанс недействительны"
+      }
+    },
+    {
+      "name": "19 Подпись запроса",
+      "method": "GET",
+      "url": "{{base}}/scores?instrument=piano",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 7,
+      "responseBytes": 91,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Замена параметра обнаружена",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Подпись запроса или сеанс недействительны"
+      }
+    },
+    {
+      "name": "20 Время и повтор запроса",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 7,
+      "responseBytes": 91,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Время вне окна допуска",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Подпись запроса или сеанс недействительны"
+      }
+    },
+    {
+      "name": "21 Время и повтор запроса",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 6,
+      "responseBytes": 91,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Время вне окна допуска",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Подпись запроса или сеанс недействительны"
+      }
+    },
+    {
+      "name": "22 Время и повтор запроса",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 18,
+      "responseBytes": 2,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Первый запрос принят",
+          "skipped": false
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "23 Время и повтор запроса",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 7,
+      "responseBytes": 91,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Повтор отклонён",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Подпись запроса или сеанс недействительны"
+      }
+    },
+    {
+      "name": "24 Карточка без файла",
+      "method": "POST",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 201,
+      "status": "Created",
+      "responseTimeMs": 22,
+      "responseBytes": 117,
+      "assertions": [
+        {
+          "assertion": "HTTP 201",
+          "skipped": false
+        },
+        {
+          "assertion": "Статус metadata",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 1,
+        "owner": "pianist",
+        "title": "Вальс",
+        "instrument": "Piano",
+        "author": "",
+        "description": "",
+        "status": "metadata"
+      }
+    },
+    {
+      "name": "25 Карточка без файла",
+      "method": "GET",
+      "url": "{{base}}/scores/{{card}}",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 24,
+      "responseBytes": 117,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Название совпадает",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 1,
+        "owner": "pianist",
+        "title": "Вальс",
+        "instrument": "Piano",
+        "author": "",
+        "description": "",
+        "status": "metadata"
+      }
+    },
+    {
+      "name": "26 Поиск по инструменту",
+      "method": "GET",
+      "url": "{{base}}/scores?instrument=piano",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 21,
+      "responseBytes": 119,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Найден только вальс",
+          "skipped": false
+        }
+      ],
+      "response": [
+        {
+          "id": 1,
+          "owner": "pianist",
+          "title": "Вальс",
+          "instrument": "Piano",
+          "author": "",
+          "description": "",
+          "status": "metadata"
+        }
+      ]
+    },
+    {
+      "name": "27 Поиск по инструменту",
+      "method": "GET",
+      "url": "{{base}}/scores?instrument=flute",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 21,
+      "responseBytes": 2,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Совпадений нет",
+          "skipped": false
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "28 Изменение описания",
+      "method": "PATCH",
+      "url": "{{base}}/scores/{{card}}",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 24,
+      "responseBytes": 113,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Заголовок изменён",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 1,
+        "owner": "pianist",
+        "title": "Май",
+        "instrument": "Piano",
+        "author": "",
+        "description": "",
+        "status": "metadata"
+      }
+    },
+    {
+      "name": "29 Изменение описания",
+      "method": "GET",
+      "url": "{{base}}/scores/{{card}}",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 19,
+      "responseBytes": 113,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Пробелы удалены",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 1,
+        "owner": "pianist",
+        "title": "Май",
+        "instrument": "Piano",
+        "author": "",
+        "description": "",
+        "status": "metadata"
+      }
+    },
+    {
+      "name": "30 Ограничения полей",
+      "method": "POST",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 422,
+      "status": "Unprocessable Content",
+      "responseTimeMs": 8,
+      "responseBytes": 111,
+      "assertions": [
+        {
+          "assertion": "HTTP 422",
+          "skipped": false
+        },
+        {
+          "assertion": "Пробельное название отклонено",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": [
+          {
+            "loc": [
+              "body",
+              "title"
+            ],
+            "msg": "Value error, Введите название",
+            "type": "value_error"
+          }
+        ]
+      }
+    },
+    {
+      "name": "31 Ограничения полей",
+      "method": "PATCH",
+      "url": "{{base}}/scores/{{card}}",
+      "file": null,
+      "code": 422,
+      "status": "Unprocessable Content",
+      "responseTimeMs": 6,
+      "responseBytes": 111,
+      "assertions": [
+        {
+          "assertion": "HTTP 422",
+          "skipped": false
+        },
+        {
+          "assertion": "Пустая строка отклонена",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": [
+          {
+            "loc": [
+              "body",
+              "title"
+            ],
+            "msg": "String should have at least 1 character",
+            "type": "string_too_short"
+          }
+        ]
+      }
+    },
+    {
+      "name": "32 Ограничения полей",
+      "method": "GET",
+      "url": "{{base}}/scores/0",
+      "file": null,
+      "code": 422,
+      "status": "Unprocessable Content",
+      "responseTimeMs": 6,
+      "responseBytes": 119,
+      "assertions": [
+        {
+          "assertion": "HTTP 422",
+          "skipped": false
+        },
+        {
+          "assertion": "Номер вне диапазона",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": [
+          {
+            "loc": [
+              "path",
+              "score_id"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "type": "greater_than_equal"
+          }
+        ]
+      }
+    },
+    {
+      "name": "33 Отсутствие исходного файла",
+      "method": "GET",
+      "url": "{{base}}/scores/{{card}}/original",
+      "file": null,
+      "code": 404,
+      "status": "Not Found",
+      "responseTimeMs": 17,
+      "responseBytes": 69,
+      "assertions": [
+        {
+          "assertion": "HTTP 404",
+          "skipped": false
+        },
+        {
+          "assertion": "Исходного файла нет",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "У карточки нет исходного файла"
+      }
+    },
+    {
+      "name": "34 Отсутствие исходного файла",
+      "method": "GET",
+      "url": "{{base}}/scores/{{card}}/notes",
+      "file": null,
+      "code": 409,
+      "status": "Conflict",
+      "responseTimeMs": 10,
+      "responseBytes": 77,
+      "assertions": [
+        {
+          "assertion": "HTTP 409",
+          "skipped": false
+        },
+        {
+          "assertion": "Партитура недоступна",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Распознанная партитура недоступна"
+      }
+    },
+    {
+      "name": "35 Загрузка изображения PNG",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "score.png",
+      "code": 201,
+      "status": "Created",
+      "responseTimeMs": 376,
+      "responseBytes": 104,
+      "assertions": [
+        {
+          "assertion": "HTTP 201",
+          "skipped": false
+        },
+        {
+          "assertion": "Статус ready",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 2,
+        "owner": "pianist",
+        "title": "Etude",
+        "instrument": "",
+        "author": "",
+        "description": "",
+        "status": "ready"
+      }
+    },
+    {
+      "name": "36 Загрузка изображения PNG",
+      "method": "GET",
+      "url": "{{base}}/scores/{{piece}}/notes",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 23,
+      "responseBytes": 89,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Четыре ноты C4, D4, E4, F4",
+          "skipped": false
+        }
+      ],
+      "response": [
+        {
+          "midi": 60,
+          "beats": 1
+        },
+        {
+          "midi": 62,
+          "beats": 1
+        },
+        {
+          "midi": 64,
+          "beats": 1
+        },
+        {
+          "midi": 65,
+          "beats": 1
+        }
+      ]
+    },
+    {
+      "name": "37 Чтение JPEG и PDF",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "score.jpg",
+      "code": 201,
+      "status": "Created",
+      "responseTimeMs": 45,
+      "responseBytes": 104,
+      "assertions": [
+        {
+          "assertion": "HTTP 201",
+          "skipped": false
+        },
+        {
+          "assertion": "Партитура распознана",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 3,
+        "owner": "pianist",
+        "title": "Etude",
+        "instrument": "",
+        "author": "",
+        "description": "",
+        "status": "ready"
+      }
+    },
+    {
+      "name": "38 Чтение JPEG и PDF",
+      "method": "GET",
+      "url": "{{base}}/scores/{{copy}}/notes",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 24,
+      "responseBytes": 89,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Высоты 60, 62, 64, 65",
+          "skipped": false
+        }
+      ],
+      "response": [
+        {
+          "midi": 60,
+          "beats": 1
+        },
+        {
+          "midi": 62,
+          "beats": 1
+        },
+        {
+          "midi": 64,
+          "beats": 1
+        },
+        {
+          "midi": 65,
+          "beats": 1
+        }
+      ]
+    },
+    {
+      "name": "39 Чтение JPEG и PDF",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "score.pdf",
+      "code": 201,
+      "status": "Created",
+      "responseTimeMs": 166,
+      "responseBytes": 104,
+      "assertions": [
+        {
+          "assertion": "HTTP 201",
+          "skipped": false
+        },
+        {
+          "assertion": "Партитура распознана",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 4,
+        "owner": "pianist",
+        "title": "Etude",
+        "instrument": "",
+        "author": "",
+        "description": "",
+        "status": "ready"
+      }
+    },
+    {
+      "name": "40 Чтение JPEG и PDF",
+      "method": "GET",
+      "url": "{{base}}/scores/{{copy}}/notes",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 24,
+      "responseBytes": 89,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Высоты 60, 62, 64, 65",
+          "skipped": false
+        }
+      ],
+      "response": [
+        {
+          "midi": 60,
+          "beats": 1
+        },
+        {
+          "midi": 62,
+          "beats": 1
+        },
+        {
+          "midi": 64,
+          "beats": 1
+        },
+        {
+          "midi": 65,
+          "beats": 1
+        }
+      ]
+    },
+    {
+      "name": "41 Проверка типа документа",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "broken.png",
+      "code": 415,
+      "status": "Unsupported Media Type",
+      "responseTimeMs": 10,
+      "responseBytes": 117,
+      "assertions": [
+        {
+          "assertion": "HTTP 415",
+          "skipped": false
+        },
+        {
+          "assertion": "Ошибка чтения PNG",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Файл повреждён или не соответствует заявленному формату"
+      }
+    },
+    {
+      "name": "42 Проверка типа документа",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "score.png",
+      "code": 415,
+      "status": "Unsupported Media Type",
+      "responseTimeMs": 9,
+      "responseBytes": 48,
+      "assertions": [
+        {
+          "assertion": "HTTP 415",
+          "skipped": false
+        },
+        {
+          "assertion": "Тип не поддерживается",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Допустимы PDF, PNG и JPEG"
+      }
+    },
+    {
+      "name": "43 Граница объёма файла",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "limit0.png",
+      "code": 201,
+      "status": "Created",
+      "responseTimeMs": 217,
+      "responseBytes": 104,
+      "assertions": [
+        {
+          "assertion": "HTTP 201",
+          "skipped": false
+        },
+        {
+          "assertion": "Принято 8 388 608 байт",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 5,
+        "owner": "pianist",
+        "title": "Etude",
+        "instrument": "",
+        "author": "",
+        "description": "",
+        "status": "ready"
+      }
+    },
+    {
+      "name": "44 Граница объёма файла",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "limit1.png",
+      "code": 413,
+      "status": "Content Too Large",
+      "responseTimeMs": 80,
+      "responseBytes": 78,
+      "assertions": [
+        {
+          "assertion": "HTTP 413",
+          "skipped": false
+        },
+        {
+          "assertion": "Лишний байт отклонён",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Превышен допустимый размер запроса"
+      }
+    },
+    {
+      "name": "45 Число страниц и пикселей",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "5.pdf",
+      "code": 201,
+      "status": "Created",
+      "responseTimeMs": 464,
+      "responseBytes": 104,
+      "assertions": [
+        {
+          "assertion": "HTTP 201",
+          "skipped": false
+        },
+        {
+          "assertion": "Пять страниц приняты",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 6,
+        "owner": "pianist",
+        "title": "Etude",
+        "instrument": "",
+        "author": "",
+        "description": "",
+        "status": "ready"
+      }
+    },
+    {
+      "name": "46 Число страниц и пикселей",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "6.pdf",
+      "code": 413,
+      "status": "Content Too Large",
+      "responseTimeMs": 12,
+      "responseBytes": 77,
+      "assertions": [
+        {
+          "assertion": "HTTP 413",
+          "skipped": false
+        },
+        {
+          "assertion": "Шесть страниц отклонены",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Слишком много страниц или пикселей"
+      }
+    },
+    {
+      "name": "47 Число страниц и пикселей",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "h2000.png",
+      "code": 201,
+      "status": "Created",
+      "responseTimeMs": 294,
+      "responseBytes": 111,
+      "assertions": [
+        {
+          "assertion": "HTTP 201",
+          "skipped": false
+        },
+        {
+          "assertion": "Восемь миллионов пикселей приняты",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 7,
+        "owner": "pianist",
+        "title": "Etude",
+        "instrument": "",
+        "author": "",
+        "description": "",
+        "status": "unrecognized"
+      }
+    },
+    {
+      "name": "48 Число страниц и пикселей",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "h2001.png",
+      "code": 413,
+      "status": "Content Too Large",
+      "responseTimeMs": 9,
+      "responseBytes": 77,
+      "assertions": [
+        {
+          "assertion": "HTTP 413",
+          "skipped": false
+        },
+        {
+          "assertion": "Лимит пикселей превышен",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Слишком много страниц или пикселей"
+      }
+    },
+    {
+      "name": "49 Изображение без нот",
+      "method": "POST",
+      "url": "{{base}}/scores/upload?title=Etude",
+      "file": "empty.png",
+      "code": 201,
+      "status": "Created",
+      "responseTimeMs": 26,
+      "responseBytes": 111,
+      "assertions": [
+        {
+          "assertion": "HTTP 201",
+          "skipped": false
+        },
+        {
+          "assertion": "Статус unrecognized",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "id": 8,
+        "owner": "pianist",
+        "title": "Etude",
+        "instrument": "",
+        "author": "",
+        "description": "",
+        "status": "unrecognized"
+      }
+    },
+    {
+      "name": "50 Изображение без нот",
+      "method": "GET",
+      "url": "{{base}}/scores/{{blank}}/wav",
+      "file": null,
+      "code": 409,
+      "status": "Conflict",
+      "responseTimeMs": 30,
+      "responseBytes": 77,
+      "assertions": [
+        {
+          "assertion": "HTTP 409",
+          "skipped": false
+        },
+        {
+          "assertion": "Звучание недоступно",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Распознанная партитура недоступна"
+      }
+    },
+    {
+      "name": "51 Изображение без нот",
+      "method": "GET",
+      "url": "{{base}}/scores/{{blank}}/original",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 17,
+      "responseBytes": 812,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Хеш пустого листа совпал",
+          "skipped": false
+        }
+      ],
+      "responseSha256": "9d4c274102dd53581ba470a2f17a59276ab5faa70557a6502f7449c2467e8bd7"
+    },
+    {
+      "name": "52 Выгрузка оригинала и PNG",
+      "method": "GET",
+      "url": "{{base}}/scores/{{piece}}/original",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 20,
+      "responseBytes": 1138,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Контрольная сумма SHA-256 совпала",
+          "skipped": false
+        }
+      ],
+      "responseSha256": "998c61a77327482815baa4c3818918fdcbc7e98b7a6c78703993f38468bfd4a8"
+    },
+    {
+      "name": "53 Выгрузка оригинала и PNG",
+      "method": "GET",
+      "url": "{{base}}/scores/{{piece}}/preview",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 69,
+      "responseBytes": 1185,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Получено изображение PNG",
+          "skipped": false
+        }
+      ],
+      "responseSha256": "f37d1e9632728f4866d0c548c2987d63c13bc4ecd9c3375c9e995226e50738b6"
+    },
+    {
+      "name": "54 Экспорт MusicXML и WAV",
+      "method": "GET",
+      "url": "{{base}}/scores/{{piece}}/musicxml",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 49,
+      "responseBytes": 816,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Порядок ступеней C, D, E, F",
+          "skipped": false
+        }
+      ],
+      "responseSha256": "87cd090ee77437eda33492b9e0b67a1156d011265752cd31c8379c1fdb4c8d5f"
+    },
+    {
+      "name": "55 Экспорт MusicXML и WAV",
+      "method": "GET",
+      "url": "{{base}}/scores/{{piece}}/wav",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 26,
+      "responseBytes": 88244,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Моно, 22 050 Гц, две секунды",
+          "skipped": false
+        }
+      ],
+      "responseSha256": "08a0df5a29e567342ab5ef447f92cc6d20e87928bed6c6c23d9d1ac03d5a7c14"
+    },
+    {
+      "name": "56 Разграничение доступа",
+      "method": "POST",
+      "url": "{{base}}/register",
+      "file": null,
+      "code": 201,
+      "status": "Created",
+      "responseTimeMs": 394,
+      "responseBytes": 122,
+      "assertions": [
+        {
+          "assertion": "HTTP 201",
+          "skipped": false
+        },
+        {
+          "assertion": "Выдан отдельный ключ",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "api_key": "[скрыто]",
+        "key_id": "[скрыто]"
+      }
+    },
+    {
+      "name": "57 Разграничение доступа",
+      "method": "GET",
+      "url": "{{base}}/scores/{{piece}}",
+      "file": null,
+      "code": 404,
+      "status": "Not Found",
+      "responseTimeMs": 13,
+      "responseBytes": 49,
+      "assertions": [
+        {
+          "assertion": "HTTP 404",
+          "skipped": false
+        },
+        {
+          "assertion": "Чужая карточка скрыта",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Карточка не найдена"
+      }
+    },
+    {
+      "name": "58 Разграничение доступа",
+      "method": "GET",
+      "url": "{{base}}/scores/{{piece}}/original",
+      "file": null,
+      "code": 404,
+      "status": "Not Found",
+      "responseTimeMs": 10,
+      "responseBytes": 49,
+      "assertions": [
+        {
+          "assertion": "HTTP 404",
+          "skipped": false
+        },
+        {
+          "assertion": "Чужая карточка скрыта",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Карточка не найдена"
+      }
+    },
+    {
+      "name": "59 Разграничение доступа",
+      "method": "GET",
+      "url": "{{base}}/scores/{{piece}}/wav",
+      "file": null,
+      "code": 404,
+      "status": "Not Found",
+      "responseTimeMs": 11,
+      "responseBytes": 49,
+      "assertions": [
+        {
+          "assertion": "HTTP 404",
+          "skipped": false
+        },
+        {
+          "assertion": "Чужая карточка скрыта",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Карточка не найдена"
+      }
+    },
+    {
+      "name": "60 Разграничение доступа",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 16,
+      "responseBytes": 2,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "У второго владельца нет карточек",
+          "skipped": false
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "61 Удаление карточки",
+      "method": "DELETE",
+      "url": "{{base}}/scores/{{card}}",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 23,
+      "responseBytes": 44,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Карточка удалена",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Карточка удалена"
+      }
+    },
+    {
+      "name": "62 Удаление карточки",
+      "method": "GET",
+      "url": "{{base}}/scores/{{card}}",
+      "file": null,
+      "code": 404,
+      "status": "Not Found",
+      "responseTimeMs": 15,
+      "responseBytes": 49,
+      "assertions": [
+        {
+          "assertion": "HTTP 404",
+          "skipped": false
+        },
+        {
+          "assertion": "Карточка не найдена",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Карточка не найдена"
+      }
+    },
+    {
+      "name": "63 История операций",
+      "method": "GET",
+      "url": "{{base}}/history",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 10,
+      "responseBytes": 2662,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Первым показано удаление",
+          "skipped": false
+        }
+      ],
+      "response": [
+        {
+          "id": 27,
+          "score_id": 1,
+          "action": "Удаление",
+          "created_at": "2026-12-17T02:42:40+00:00"
+        },
+        {
+          "id": 25,
+          "score_id": 2,
+          "action": "Получение WAV",
+          "created_at": "2026-12-17T02:42:39+00:00"
+        },
+        {
+          "id": 24,
+          "score_id": 2,
+          "action": "Экспорт MusicXML",
+          "created_at": "2026-12-17T02:42:39+00:00"
+        },
+        {
+          "id": 23,
+          "score_id": 2,
+          "action": "Получение изображения",
+          "created_at": "2026-12-17T02:42:39+00:00"
+        },
+        {
+          "id": 22,
+          "score_id": 2,
+          "action": "Скачивание оригинала",
+          "created_at": "2026-12-17T02:42:38+00:00"
+        },
+        {
+          "id": 21,
+          "score_id": 8,
+          "action": "Скачивание оригинала",
+          "created_at": "2026-12-17T02:42:38+00:00"
+        },
+        {
+          "id": 20,
+          "score_id": 8,
+          "action": "Загрузка",
+          "created_at": "2026-12-17T02:42:38+00:00"
+        },
+        {
+          "id": 19,
+          "score_id": 7,
+          "action": "Загрузка",
+          "created_at": "2026-12-17T02:42:38+00:00"
+        },
+        {
+          "id": 18,
+          "score_id": 6,
+          "action": "Загрузка",
+          "created_at": "2026-12-17T02:42:37+00:00"
+        },
+        {
+          "id": 17,
+          "score_id": 5,
+          "action": "Загрузка",
+          "created_at": "2026-12-17T02:42:37+00:00"
+        },
+        {
+          "id": 16,
+          "score_id": 4,
+          "action": "Просмотр нот",
+          "created_at": "2026-12-17T02:42:36+00:00"
+        },
+        {
+          "id": 15,
+          "score_id": 4,
+          "action": "Загрузка",
+          "created_at": "2026-12-17T02:42:36+00:00"
+        },
+        {
+          "id": 14,
+          "score_id": 3,
+          "action": "Просмотр нот",
+          "created_at": "2026-12-17T02:42:36+00:00"
+        },
+        {
+          "id": 13,
+          "score_id": 3,
+          "action": "Загрузка",
+          "created_at": "2026-12-17T02:42:36+00:00"
+        },
+        {
+          "id": 12,
+          "score_id": 2,
+          "action": "Просмотр нот",
+          "created_at": "2026-12-17T02:42:36+00:00"
+        },
+        {
+          "id": 11,
+          "score_id": 2,
+          "action": "Загрузка",
+          "created_at": "2026-12-17T02:42:36+00:00"
+        },
+        {
+          "id": 10,
+          "score_id": 1,
+          "action": "Просмотр карточки",
+          "created_at": "2026-12-17T02:42:35+00:00"
+        },
+        {
+          "id": 9,
+          "score_id": 1,
+          "action": "Редактирование",
+          "created_at": "2026-12-17T02:42:35+00:00"
+        },
+        {
+          "id": 8,
+          "score_id": null,
+          "action": "Просмотр каталога",
+          "created_at": "2026-12-17T02:42:35+00:00"
+        },
+        {
+          "id": 7,
+          "score_id": null,
+          "action": "Просмотр каталога",
+          "created_at": "2026-12-17T02:42:34+00:00"
+        },
+        {
+          "id": 6,
+          "score_id": 1,
+          "action": "Просмотр карточки",
+          "created_at": "2026-12-17T02:42:34+00:00"
+        },
+        {
+          "id": 5,
+          "score_id": 1,
+          "action": "Создание карточки",
+          "created_at": "2026-12-17T02:42:34+00:00"
+        },
+        {
+          "id": 4,
+          "score_id": null,
+          "action": "Просмотр каталога",
+          "created_at": "2026-12-17T02:42:34+00:00"
+        },
+        {
+          "id": 3,
+          "score_id": null,
+          "action": "Смена пароля",
+          "created_at": "2026-12-17T02:42:32+00:00"
+        },
+        {
+          "id": 2,
+          "score_id": null,
+          "action": "Просмотр каталога",
+          "created_at": "2026-12-17T02:42:31+00:00"
+        },
+        {
+          "id": 1,
+          "score_id": null,
+          "action": "Просмотр каталога",
+          "created_at": "2026-12-17T02:42:29+00:00"
+        }
+      ]
+    },
+    {
+      "name": "64 История операций",
+      "method": "GET",
+      "url": "{{base}}/history",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 13,
+      "responseBytes": 113,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "У flute одно своё событие",
+          "skipped": false
+        }
+      ],
+      "response": [
+        {
+          "id": 26,
+          "score_id": null,
+          "action": "Просмотр каталога",
+          "created_at": "2026-12-17T02:42:40+00:00"
+        }
+      ]
+    },
+    {
+      "name": "65 Очистка истории",
+      "method": "DELETE",
+      "url": "{{base}}/history",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 18,
+      "responseBytes": 14,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Удалены записи владельца",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "deleted": 26
+      }
+    },
+    {
+      "name": "66 Очистка истории",
+      "method": "GET",
+      "url": "{{base}}/history",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 15,
+      "responseBytes": 2,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Журнал пуст",
+          "skipped": false
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "67 Очистка истории",
+      "method": "GET",
+      "url": "{{base}}/history",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 12,
+      "responseBytes": 113,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Чужая история не изменилась",
+          "skipped": false
+        }
+      ],
+      "response": [
+        {
+          "id": 26,
+          "score_id": null,
+          "action": "Просмотр каталога",
+          "created_at": "2026-12-17T02:42:40+00:00"
+        }
+      ]
+    },
+    {
+      "name": "68 Удаление оригинала",
+      "method": "DELETE",
+      "url": "{{base}}/scores/{{piece}}",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 18,
+      "responseBytes": 44,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Скан удалён с карточкой",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Карточка удалена"
+      }
+    },
+    {
+      "name": "69 Удаление оригинала",
+      "method": "GET",
+      "url": "{{base}}/scores/{{piece}}/original",
+      "file": null,
+      "code": 404,
+      "status": "Not Found",
+      "responseTimeMs": 12,
+      "responseBytes": 49,
+      "assertions": [
+        {
+          "assertion": "HTTP 404",
+          "skipped": false
+        },
+        {
+          "assertion": "Карточка не найдена",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Карточка не найдена"
+      }
+    },
+    {
+      "name": "70 Удаление оригинала",
+      "method": "GET",
+      "url": "{{base}}/scores/{{piece}}/notes",
+      "file": null,
+      "code": 404,
+      "status": "Not Found",
+      "responseTimeMs": 13,
+      "responseBytes": 49,
+      "assertions": [
+        {
+          "assertion": "HTTP 404",
+          "skipped": false
+        },
+        {
+          "assertion": "Карточка не найдена",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Карточка не найдена"
+      }
+    },
+    {
+      "name": "71 Выход из системы",
+      "method": "POST",
+      "url": "{{base}}/logout",
+      "file": null,
+      "code": 200,
+      "status": "OK",
+      "responseTimeMs": 8,
+      "responseBytes": 40,
+      "assertions": [
+        {
+          "assertion": "HTTP 200",
+          "skipped": false
+        },
+        {
+          "assertion": "Сеанс завершён",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Сеанс завершён"
+      }
+    },
+    {
+      "name": "72 Выход из системы",
+      "method": "GET",
+      "url": "{{base}}/scores",
+      "file": null,
+      "code": 401,
+      "status": "Unauthorized",
+      "responseTimeMs": 7,
+      "responseBytes": 91,
+      "assertions": [
+        {
+          "assertion": "HTTP 401",
+          "skipped": false
+        },
+        {
+          "assertion": "Ключ отозван",
+          "skipped": false
+        }
+      ],
+      "response": {
+        "detail": "Подпись запроса или сеанс недействительны"
+      }
+    }
+  ]
+}

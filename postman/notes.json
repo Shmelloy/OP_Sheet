@@ -1,0 +1,3918 @@
+{
+  "info": {
+    "name": "Хранилище нот",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:18745"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Регистрация пользователя",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"pianist\",\"password\":\"Etude-26\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Выданы key_id и api_key', () => {",
+              "    pm.expect(Boolean(/^[a-f0-9]{32}$/.test(reply().key_id) && /^[a-f0-9]{64}$/.test(reply().api_key) && pm.response.headers.get('Cache-Control')==='no-store')).to.be.true;",
+              "});",
+              "if (cv.get('alice')) cv.set('old',cv.get('alice'));",
+              "cv.set('alice', JSON.stringify(reply()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Регистрация пользователя",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Каталог пуст', () => {",
+              "    pm.expect(Boolean(Array.isArray(reply()) && reply().length===0)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Проверка полей регистрации",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"pianist\",\"password\":\"Etude-26\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Пользователь уже существует', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('уже существует'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Проверка полей регистрации",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"new\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Пропущено поле password', () => {",
+              "    pm.expect(Boolean(reply().detail[0].loc.includes('password'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Проверка полей регистрации",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"password\":\"private-demo\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Пароль не раскрыт в ошибке', () => {",
+              "    pm.expect(Boolean(!text.includes('private-demo') && reply().detail[0].loc.includes('username'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Вход и замена ключа",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"pianist\",\"password\":\"Etude-26\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Выдан новый ключ', () => {",
+              "    pm.expect(Boolean(/^[a-f0-9]{32}$/.test(reply().key_id) && /^[a-f0-9]{64}$/.test(reply().api_key) && pm.response.headers.get('Cache-Control')==='no-store' && reply().key_id!==JSON.parse(cv.get('alice')).key_id)).to.be.true;",
+              "});",
+              "if (cv.get('alice')) cv.set('old',cv.get('alice'));",
+              "cv.set('alice', JSON.stringify(reply()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Вход и замена ключа",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('old'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Старый ключ отклонён', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('недействительны'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Неверные данные для входа",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"pianist\",\"password\":\"incorrect\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Неверный логин или пароль', () => {",
+              "    pm.expect(Boolean(reply().detail==='Неверный логин или пароль')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Неверные данные для входа",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"missing\",\"password\":\"Etude-26\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Неверный логин или пароль', () => {",
+              "    pm.expect(Boolean(reply().detail==='Неверный логин или пароль')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Неверные данные для входа",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Каталог доступен', () => {",
+              "    pm.expect(Boolean(Array.isArray(reply()) && reply().length===0)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Смена пароля",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/password",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"old_password\":\"wrong\",\"new_password\":\"Sonata-27\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'application/json', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Неверный прежний пароль', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('прежний'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Смена пароля",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/password",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"old_password\":\"Etude-26\",\"new_password\":\"Sonata-27\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'application/json', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Получена новая пара ключей', () => {",
+              "    pm.expect(Boolean(/^[a-f0-9]{32}$/.test(reply().key_id) && /^[a-f0-9]{64}$/.test(reply().api_key) && pm.response.headers.get('Cache-Control')==='no-store')).to.be.true;",
+              "});",
+              "if (cv.get('alice')) cv.set('old',cv.get('alice'));",
+              "cv.set('alice', JSON.stringify(reply()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Смена пароля",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('old'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Старый ключ отклонён', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('недействительны'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Смена пароля",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"pianist\",\"password\":\"Etude-26\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Старый пароль отклонён', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('пароль'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Смена пароля",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"pianist\",\"password\":\"Sonata-27\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Вход выполнен', () => {",
+              "    pm.expect(Boolean(/^[a-f0-9]{32}$/.test(reply().key_id) && /^[a-f0-9]{64}$/.test(reply().api_key) && pm.response.headers.get('Cache-Control')==='no-store')).to.be.true;",
+              "});",
+              "if (cv.get('alice')) cv.set('old',cv.get('alice'));",
+              "cv.set('alice', JSON.stringify(reply()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Подпись запроса",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Отказ в доступе', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('недействительны'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Подпись запроса",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':'0'.repeat(32)};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Отказ в доступе', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('недействительны'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Подпись запроса",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Etude\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256('other').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'application/json', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Замена тела обнаружена', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('недействительны'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Подпись запроса",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores?instrument=piano",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex('instrument=flute'), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Замена параметра обнаружена', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('недействительны'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Время и повтор запроса",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + -360);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Время вне окна допуска', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('недействительны'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Время и повтор запроса",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 360);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Время вне окна допуска', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('недействительны'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Время и повтор запроса",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "cv.set('replay',JSON.stringify([ts,nonce]));",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Первый запрос принят', () => {",
+              "    pm.expect(Boolean(Array.isArray(reply()) && reply().length===0)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Время и повтор запроса",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "[ts,nonce] = JSON.parse(cv.get('replay'));",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Повтор отклонён', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('недействительны'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Карточка без файла",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Вальс\",\"instrument\":\"Piano\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'application/json', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Статус metadata', () => {",
+              "    pm.expect(Boolean(reply().status==='metadata' && reply().owner==='pianist')).to.be.true;",
+              "});",
+              "cv.set('card',String(reply().id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Карточка без файла",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{card}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Название совпадает', () => {",
+              "    pm.expect(Boolean(reply().title==='Вальс')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Поиск по инструменту",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores?instrument=piano",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Найден только вальс', () => {",
+              "    pm.expect(Boolean(reply().length===1 && reply()[0].title==='Вальс')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Поиск по инструменту",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores?instrument=flute",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Совпадений нет', () => {",
+              "    pm.expect(Boolean(Array.isArray(reply()) && reply().length===0)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Изменение описания",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/scores/{{card}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\" Май \"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'application/json', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Заголовок изменён', () => {",
+              "    pm.expect(Boolean(reply().title==='Май' && reply().instrument==='Piano')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Изменение описания",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{card}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Пробелы удалены', () => {",
+              "    pm.expect(Boolean(reply().title==='Май')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Ограничения полей",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"   \"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'application/json', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Пробельное название отклонено', () => {",
+              "    pm.expect(Boolean(text.includes('title'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 Ограничения полей",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/scores/{{card}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'application/json', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Пустая строка отклонена', () => {",
+              "    pm.expect(Boolean(text.includes('title'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Ограничения полей",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/0",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Номер вне диапазона', () => {",
+              "    pm.expect(Boolean(text.includes('score_id'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 Отсутствие исходного файла",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{card}}/original",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Исходного файла нет', () => {",
+              "    pm.expect(Boolean(text.includes('исходного'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 Отсутствие исходного файла",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{card}}/notes",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Партитура недоступна', () => {",
+              "    pm.expect(Boolean(text.includes('партитура'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 Загрузка изображения PNG",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "image/png"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "score.png"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = '998c61a77327482815baa4c3818918fdcbc7e98b7a6c78703993f38468bfd4a8';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'image/png', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Статус ready', () => {",
+              "    pm.expect(Boolean(reply().status==='ready')).to.be.true;",
+              "});",
+              "cv.set('piece',String(reply().id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 Загрузка изображения PNG",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{piece}}/notes",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Четыре ноты C4, D4, E4, F4', () => {",
+              "    pm.expect(Boolean(JSON.stringify(reply().map(n=>n.midi))==='[60,62,64,65]' && reply().every(n=>n.beats===1))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 Чтение JPEG и PDF",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "image/jpeg"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "score.jpg"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = 'ce37e0737ab9947fc7093015cde04c3eb739e2aede0cb5f4f1ad5f807e7053e0';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'image/jpeg', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Партитура распознана', () => {",
+              "    pm.expect(Boolean(reply().status==='ready')).to.be.true;",
+              "});",
+              "cv.set('copy',String(reply().id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 Чтение JPEG и PDF",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{copy}}/notes",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Высоты 60, 62, 64, 65', () => {",
+              "    pm.expect(Boolean(JSON.stringify(reply().map(n=>n.midi))==='[60,62,64,65]' && reply().every(n=>n.beats===1))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "39 Чтение JPEG и PDF",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/pdf"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "score.pdf"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = 'ca81799b9329f8012775270df6f1fa70fdbbf640be081f77b70fc4badac4d109';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'application/pdf', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Партитура распознана', () => {",
+              "    pm.expect(Boolean(reply().status==='ready')).to.be.true;",
+              "});",
+              "cv.set('copy',String(reply().id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 Чтение JPEG и PDF",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{copy}}/notes",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Высоты 60, 62, 64, 65', () => {",
+              "    pm.expect(Boolean(JSON.stringify(reply().map(n=>n.midi))==='[60,62,64,65]' && reply().every(n=>n.beats===1))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "41 Проверка типа документа",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "image/png"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "broken.png"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = 'bb195f1e0aa84e56cc67e9d5f7c2c2fad36ebc6f21efbe7df5596bb9477f34ae';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'image/png', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 415', () => pm.response.to.have.status(415));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Ошибка чтения PNG', () => {",
+              "    pm.expect(Boolean(text.includes('повреждён'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "42 Проверка типа документа",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "score.png"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = '998c61a77327482815baa4c3818918fdcbc7e98b7a6c78703993f38468bfd4a8';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'text/plain', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 415', () => pm.response.to.have.status(415));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Тип не поддерживается', () => {",
+              "    pm.expect(Boolean(text.includes('Допустимы'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "43 Граница объёма файла",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "image/png"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "limit0.png"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = 'c57a7ccb98852b4b21ef6cf8ebf17901cda881ff57a0105e40fcdbbe2097b3a5';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'image/png', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Принято 8 388 608 байт', () => {",
+              "    pm.expect(Boolean(reply().status==='ready')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "44 Граница объёма файла",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "image/png"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "limit1.png"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = '0a80c91f7f325dbb9f3c94a554175471d0408133c8cd1f4b8ff6d11db385706d';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'image/png', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 413', () => pm.response.to.have.status(413));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Лишний байт отклонён', () => {",
+              "    pm.expect(Boolean(text.includes('размер'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "45 Число страниц и пикселей",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/pdf"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "5.pdf"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = 'd2ba0de373a0769c9704a1a5692d72c910345f58e8531eb5d5a74544553d129f';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'application/pdf', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Пять страниц приняты', () => {",
+              "    pm.expect(Boolean(reply().status==='ready')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "46 Число страниц и пикселей",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/pdf"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "6.pdf"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = 'a87c977bb06fd2a9c18db257c09a2242f160d1bb76575d5588d8781acb0b3ee4';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'application/pdf', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 413', () => pm.response.to.have.status(413));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Шесть страниц отклонены', () => {",
+              "    pm.expect(Boolean(text.includes('страниц'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "47 Число страниц и пикселей",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "image/png"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "h2000.png"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = '64b417fc239894c8b81704c811ee6a0171cd63905af6ae1714b7aad4e310374a';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'image/png', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Восемь миллионов пикселей приняты', () => {",
+              "    pm.expect(Boolean(reply().status==='unrecognized')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "48 Число страниц и пикселей",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "image/png"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "h2001.png"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = '72287799991c2ca925125e5f19f81d8a1e755ead91702be4f2ef50c59c2b4eb4';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'image/png', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 413', () => pm.response.to.have.status(413));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Лимит пикселей превышен', () => {",
+              "    pm.expect(Boolean(text.includes('пикселей'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "49 Изображение без нот",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/scores/upload?title=Etude",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "image/png"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "empty.png"
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = '9d4c274102dd53581ba470a2f17a59276ab5faa70557a6502f7449c2467e8bd7';",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), 'image/png', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Статус unrecognized', () => {",
+              "    pm.expect(Boolean(reply().status==='unrecognized')).to.be.true;",
+              "});",
+              "cv.set('blank',String(reply().id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "50 Изображение без нот",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{blank}}/wav",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Звучание недоступно', () => {",
+              "    pm.expect(Boolean(text.includes('партитура'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "51 Изображение без нот",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{blank}}/original",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Хеш пустого листа совпал', () => {",
+              "    pm.expect(Boolean(require('crypto-js').SHA256(require('crypto-js').enc.Base64.parse(pm.response.stream.toString('base64'))).toString()==='9d4c274102dd53581ba470a2f17a59276ab5faa70557a6502f7449c2467e8bd7')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "52 Выгрузка оригинала и PNG",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{piece}}/original",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Контрольная сумма SHA-256 совпала', () => {",
+              "    pm.expect(Boolean(require('crypto-js').SHA256(require('crypto-js').enc.Base64.parse(pm.response.stream.toString('base64'))).toString()==='998c61a77327482815baa4c3818918fdcbc7e98b7a6c78703993f38468bfd4a8')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "53 Выгрузка оригинала и PNG",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{piece}}/preview",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Получено изображение PNG', () => {",
+              "    pm.expect(Boolean(type==='image/png' && pm.response.stream.slice(0,8).toString('hex')==='89504e470d0a1a0a')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "54 Экспорт MusicXML и WAV",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{piece}}/musicxml",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Порядок ступеней C, D, E, F', () => {",
+              "    pm.expect(Boolean(/<step>C[\\s\\S]*<step>D[\\s\\S]*<step>E[\\s\\S]*<step>F/.test(text) && (text.match(/<note>/g)||[]).length===4)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "55 Экспорт MusicXML и WAV",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{piece}}/wav",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Моно, 22 050 Гц, две секунды', () => {",
+              "    pm.expect(Boolean(type==='audio/wav' && text.startsWith('RIFF') && pm.response.stream.readUInt32LE(24)===22050 && pm.response.stream.readUInt16LE(22)===1 && pm.response.stream.readUInt32LE(40)===88200)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "56 Разграничение доступа",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"flute\",\"password\":\"Duet-26\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Выдан отдельный ключ', () => {",
+              "    pm.expect(Boolean(/^[a-f0-9]{32}$/.test(reply().key_id) && /^[a-f0-9]{64}$/.test(reply().api_key) && pm.response.headers.get('Cache-Control')==='no-store')).to.be.true;",
+              "});",
+              "if (cv.get('alice')) cv.set('old',cv.get('alice'));",
+              "cv.set('bob', JSON.stringify(reply()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "57 Разграничение доступа",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{piece}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('bob'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Чужая карточка скрыта', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('не найдена'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "58 Разграничение доступа",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{piece}}/original",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('bob'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Чужая карточка скрыта', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('не найдена'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "59 Разграничение доступа",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{piece}}/wav",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('bob'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Чужая карточка скрыта', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('не найдена'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "60 Разграничение доступа",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('bob'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('У второго владельца нет карточек', () => {",
+              "    pm.expect(Boolean(Array.isArray(reply()) && reply().length===0)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "61 Удаление карточки",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/scores/{{card}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Карточка удалена', () => {",
+              "    pm.expect(Boolean(text.includes('удалена'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "62 Удаление карточки",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{card}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Карточка не найдена', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('не найдена'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "63 История операций",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/history",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Первым показано удаление', () => {",
+              "    pm.expect(Boolean(reply()[0].action==='Удаление' && reply().every((v,i,a)=>!i || a[i-1].id>v.id) && reply().some(v=>v.action==='Получение WAV'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "64 История операций",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/history",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('bob'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('У flute одно своё событие', () => {",
+              "    pm.expect(Boolean(reply().length===1 && reply()[0].action==='Просмотр каталога')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "65 Очистка истории",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/history",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Удалены записи владельца', () => {",
+              "    pm.expect(Boolean(reply().deleted>0)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "66 Очистка истории",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/history",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Журнал пуст', () => {",
+              "    pm.expect(Boolean(Array.isArray(reply()) && reply().length===0)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "67 Очистка истории",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/history",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('bob'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Чужая история не изменилась', () => {",
+              "    pm.expect(Boolean(reply().length===1)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "68 Удаление оригинала",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/scores/{{piece}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Скан удалён с карточкой', () => {",
+              "    pm.expect(Boolean(text.includes('удалена'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "69 Удаление оригинала",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{piece}}/original",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Карточка не найдена', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('не найдена'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "70 Удаление оригинала",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores/{{piece}}/notes",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Карточка не найдена', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('не найдена'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "71 Выход из системы",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/logout",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Сеанс завершён', () => {",
+              "    pm.expect(Boolean(text.includes('завершён'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "72 Выход из системы",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/scores",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cv = pm.collectionVariables;",
+              "const C = require('crypto-js');",
+              "const hex = s => C.enc.Utf8.parse(s).toString();",
+              "const url = pm.variables.replaceIn(pm.request.url.toString());",
+              "const [path, query=''] = url.slice(cv.get('base').length).split('?');",
+              "const key = JSON.parse(cv.get('alice'));",
+              "let ts = String(Math.floor(Date.now()/1000) + 0);",
+              "let nonce = pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              "",
+              "const hash = C.SHA256(pm.request.body && pm.request.body.raw || '').toString();",
+              "const payload = ['scores-v1', key.key_id, pm.request.method,",
+              "    hex(path), hex(query), '', hash, ts, nonce];",
+              "const sign = C.HmacMD5(JSON.stringify(payload),",
+              "    C.enc.Hex.parse(key.api_key)).toString();",
+              "const headers = {'X-Key-Id':key.key_id, 'X-Timestamp':ts,",
+              "    'X-Nonce':nonce, 'Token':sign};",
+              "for (const [key,value] of Object.entries(headers)) {",
+              "    pm.request.headers.upsert({key,value});",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const cv = pm.collectionVariables;",
+              "const text = pm.response.text();",
+              "const reply = () => pm.response.json();",
+              "const type = pm.response.headers.get('Content-Type') || '';",
+              "pm.test('Ключ отозван', () => {",
+              "    pm.expect(Boolean(reply().detail.includes('недействительны'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
